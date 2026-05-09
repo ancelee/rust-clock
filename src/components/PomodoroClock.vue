@@ -120,39 +120,40 @@ onUnmounted(() => {
     </div>
 
     <div class="mode-tabs">
-      <Button 
+      <a-button 
         type="primary"
         :class="{ active: mode === 'work' }"
         :style="{ backgroundColor: mode === 'work' ? modeColor : '#fff', color: mode === 'work' ? '#fff' : modeColor, borderColor: modeColor }"
         @click="switchMode('work')"
       >
         专注
-      </Button>
-      <Button 
+      </a-button>
+      <a-button 
         type="primary"
         :class="{ active: mode === 'break' }"
         :style="{ backgroundColor: mode === 'break' ? modeColor : '#fff', color: mode === 'break' ? '#fff' : modeColor, borderColor: modeColor }"
         @click="switchMode('break')"
       >
         休息
-      </Button>
+      </a-button>
     </div>
 
     <div class="timer-display">
-      <div class="time-circle" :style="{ borderColor: modeColor }">
+      <Progress
+        type="circle"
+        :percent="progress"
+        :stroke-color="modeColor as string"
+        :size="260"
+        :stroke-width="8"
+        :show-info="false"
+      />
+      <div class="time-circle-content">
         <div class="time-text" :style="{ color: modeColor }">
           {{ formattedTime }}
         </div>
         <div class="mode-indicator">{{ modeText }}</div>
       </div>
     </div>
-
-    <Progress 
-      :percent="progress" 
-      :stroke-color="modeColor as string"
-      :show-info="false"
-      :stroke-width="6"
-    />
 
     <div class="controls">
       <Button 
@@ -243,21 +244,19 @@ onUnmounted(() => {
 }
 
 .timer-display {
+  position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
   margin-bottom: 32px;
 }
 
-.time-circle {
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  border: 8px solid;
+.time-circle-content {
+  position: absolute;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  transition: border-color 0.3s ease;
 }
 
 .time-text {
@@ -270,12 +269,6 @@ onUnmounted(() => {
   font-size: 18px;
   color: #888;
   margin-top: 8px;
-}
-
-.progress-container {
-  width: 80%;
-  max-width: 300px;
-  margin-bottom: 32px;
 }
 
 .controls {
@@ -304,8 +297,8 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 32px;
-  margin-top: 32px;
-  padding-top: 24px;
+  margin-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid #eee;
 }
 

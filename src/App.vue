@@ -30,6 +30,7 @@ function closeDrawer() {
         <Button 
           type="primary" 
           size="large" 
+          style="background-color: #667eea; border-color: #667eea;"
           @click="openDrawer"
         >
           <template #icon><HistoryOutlined /></template>
@@ -83,11 +84,10 @@ body {
 }
 
 .view-records-btn {
-  margin-top: 8px;
+  margin-top: -30px;
 }
 
 .view-records-btn .ant-btn {
-  border-radius: 20px;
-  font-size: 16px;
+  border-radius: 24px;
 }
 </style>

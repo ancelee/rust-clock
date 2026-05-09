@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "clock",
-        "width": 800,
-        "height": 600
+        "title": "番茄时钟",
+        "width": 422,
+        "height": 822
       }
     ],
     "security": {
