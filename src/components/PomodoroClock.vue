@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from "vue";
-import { Button, Progress, Card } from "ant-design-vue";
+import { Button, Progress } from "ant-design-vue";
+import { addRecord } from "@/services/pomodoroStore";
+import type { PomodoroType } from "@/types/pomodoro";
 
-type TimerMode = "work" | "break";
+const emit = defineEmits<{
+  (e: 'record-added'): void;
+}>();
+
+type TimerMode = PomodoroType;
 
 const mode = ref<TimerMode>("work");
 const isRunning = ref(false);
@@ -10,6 +16,7 @@ const workMinutes = ref(25);
 const breakMinutes = ref(5);
 const timeLeft = ref(workMinutes.value * 60);
 const sessionCount = ref(0);
+const startTime = ref<number | null>(null);
 
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 
@@ -31,14 +38,16 @@ const modeText = computed(() =>
   mode.value === "work" ? "专注时间" : "休息时间"
 );
 
-const modeColor = computed(() => 
+const modeColor = computed<string>(() => 
   mode.value === "work" ? "#ff6b6b" : "#6bcb77"
 );
 
-function startTimer() {
+async function startTimer() {
   if (isRunning.value) return;
   
   isRunning.value = true;
+  startTime.value = Date.now();
+  
   timerInterval = setInterval(() => {
     if (timeLeft.value > 0) {
       timeLeft.value--;
@@ -48,11 +57,27 @@ function startTimer() {
   }, 1000);
 }
 
-function pauseTimer() {
+async function pauseTimer() {
   isRunning.value = false;
   if (timerInterval) {
     clearInterval(timerInterval);
     timerInterval = null;
+  }
+  
+  if (startTime.value) {
+    const duration = Math.floor((Date.now() - startTime.value) / 1000);
+    const totalDuration = totalSeconds.value;
+    const completed = duration >= totalDuration * 0.9;
+    
+    await addRecord({
+      type: mode.value,
+      startTime: new Date(startTime.value).toISOString(),
+      duration: completed ? totalDuration : duration,
+      completed,
+    });
+    
+    startTime.value = null;
+    emit('record-added');
   }
 }
 
@@ -61,7 +86,7 @@ function resetTimer() {
   timeLeft.value = totalSeconds.value;
 }
 
-function handleTimerComplete() {
+async function handleTimerComplete() {
   pauseTimer();
   
   if (mode.value === "work") {
@@ -88,10 +113,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <Card 
-    class="pomodoro-card" 
-    :style="{ borderColor: modeColor, boxShadow: `0 4px 20px ${modeColor}30` }"
-  >
+  <div class="pomodoro-container">
     <div class="pomodoro-header">
       <h1 class="title">🍅 番茄时钟</h1>
       <p class="subtitle">专注工作，高效休息</p>
@@ -127,9 +149,9 @@ onUnmounted(() => {
 
     <Progress 
       :percent="progress" 
-      :strokeColor="modeColor"
-      :showInfo="false"
-      :strokeWidth="6"
+      :stroke-color="modeColor as string"
+      :show-info="false"
+      :stroke-width="6"
     />
 
     <div class="controls">
@@ -176,25 +198,25 @@ onUnmounted(() => {
         />
       </div>
     </div>
-  </Card>
+  </div>
 </template>
 
 <style scoped>
-.pomodoro-card {
-  width: 400px;
-  max-width: 90vw;
-  margin: 0 auto;
-  padding: 32px;
-  border-radius: 24px;
+.pomodoro-container {
+  width: 100%;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .pomodoro-header {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .title {
-  font-size: 28px;
+  font-size: 32px;
   font-weight: bold;
   margin: 0 0 8px 0;
 }
@@ -207,12 +229,12 @@ onUnmounted(() => {
 .mode-tabs {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 32px;
 }
 
 .mode-tabs .ant-btn {
-  border-radius: 20px;
+  border-radius: 24px;
   transition: all 0.3s ease;
 }
 
@@ -223,12 +245,12 @@ onUnmounted(() => {
 .timer-display {
   display: flex;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .time-circle {
-  width: 200px;
-  height: 200px;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   border: 8px solid;
   display: flex;
@@ -239,45 +261,51 @@ onUnmounted(() => {
 }
 
 .time-text {
-  font-size: 48px;
+  font-size: 56px;
   font-weight: bold;
-  font-family: 'Courier New', monospace;
+  font-family: 'SF Mono', 'Courier New', monospace;
 }
 
 .mode-indicator {
-  font-size: 16px;
+  font-size: 18px;
   color: #888;
   margin-top: 8px;
+}
+
+.progress-container {
+  width: 80%;
+  max-width: 300px;
+  margin-bottom: 32px;
 }
 
 .controls {
   display: flex;
   justify-content: center;
-  gap: 12px;
-  margin-top: 24px;
+  gap: 16px;
+  margin-top: 8px;
 }
 
 .controls .ant-btn {
-  border-radius: 20px;
+  border-radius: 24px;
 }
 
 .session-info {
   text-align: center;
-  margin-top: 24px;
-  font-size: 16px;
+  margin-top: 32px;
+  font-size: 18px;
 }
 
 .session-count {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: bold;
 }
 
 .settings {
   display: flex;
   justify-content: center;
-  gap: 24px;
-  margin-top: 24px;
-  padding-top: 16px;
+  gap: 32px;
+  margin-top: 32px;
+  padding-top: 24px;
   border-top: 1px solid #eee;
 }
 
@@ -294,12 +322,12 @@ onUnmounted(() => {
 }
 
 .setting-item input {
-  width: 60px;
-  padding: 8px;
+  width: 70px;
+  padding: 10px;
   text-align: center;
   border: 2px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
+  border-radius: 10px;
+  font-size: 18px;
   outline: none;
   transition: border-color 0.3s ease;
 }

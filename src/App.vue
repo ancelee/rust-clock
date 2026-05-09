@@ -1,10 +1,52 @@
 <script setup lang="ts">
+import { ref } from "vue";
+import { Drawer, Button } from "ant-design-vue";
+import { HistoryOutlined } from "@ant-design/icons-vue";
 import PomodoroClock from "./components/PomodoroClock.vue";
+import PomodoroRecords from "./components/PomodoroRecords.vue";
+
+const refreshRecords = ref(0);
+const showDrawer = ref(false);
+
+function handleRecordAdded() {
+  refreshRecords.value++;
+}
+
+function openDrawer() {
+  showDrawer.value = true;
+}
+
+function closeDrawer() {
+  showDrawer.value = false;
+}
 </script>
 
 <template>
   <div class="app-container">
-    <PomodoroClock />
+    <div class="app-content">
+      <PomodoroClock @record-added="handleRecordAdded" />
+      
+      <div class="view-records-btn">
+        <Button 
+          type="primary" 
+          size="large" 
+          @click="openDrawer"
+        >
+          <template #icon><HistoryOutlined /></template>
+          查看记录
+        </Button>
+      </div>
+    </div>
+
+    <Drawer
+      v-model:open="showDrawer"
+      placement="bottom"
+      :height="600"
+      :closable="false"
+      @close="closeDrawer"
+    >
+      <PomodoroRecords :key="refreshRecords" />
+    </Drawer>
   </div>
 </template>
 
@@ -15,16 +57,37 @@ import PomodoroClock from "./components/PomodoroClock.vue";
   box-sizing: border-box;
 }
 
+html, body, #app {
+  width: 100%;
+  height: 100%;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f5f5f5;
 }
 
 .app-container {
-  min-height: 100vh;
+  width: 100%;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 20px;
+}
+
+.app-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.view-records-btn {
+  margin-top: 8px;
+}
+
+.view-records-btn .ant-btn {
+  border-radius: 20px;
+  font-size: 16px;
 }
 </style>
