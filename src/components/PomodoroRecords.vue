@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from "vue";
-import { List, Tag, Empty, Button, Popconfirm, Statistic, Row, Col } from "ant-design-vue";
-import { ClockCircleOutlined, CoffeeOutlined, DeleteOutlined } from "@ant-design/icons-vue";
+import {
+  List as TList,
+  ListItem as TListItem,
+  Tag as TTag,
+  Empty as TEmpty,
+  Button as TButton,
+  Popconfirm as TPopconfirm,
+  Row as TRow,
+  Col as TCol,
+} from "tdesign-vue-next";
 import { getRecords, deleteRecord, clearRecords } from "@/services/pomodoroStore";
 import type { PomodoroRecord } from "@/types/pomodoro";
 
@@ -11,13 +19,9 @@ const workRecords = computed<PomodoroRecord[]>(() =>
   records.value.filter(r => r.type === "work")
 );
 
-
-
 const totalWorkTime = computed<number>(() => 
   workRecords.value.reduce((sum, r) => sum + r.duration, 0)
 );
-
-
 
 const completedWorkCount = computed<number>(() => 
   workRecords.value.filter(r => r.completed).length
@@ -61,127 +65,102 @@ onMounted(() => {
 
 <template>
   <div class="records-container">
-    <div class="records-header">
-      <h2 class="records-title">📊 番茄记录</h2>
-    </div>
-
-    <Row :gutter="16" class="stats-row">
-      <Col :span="8">
-        <Statistic
-          title="专注次数"
-          :value="workRecords.length"
-          prefix="🍅"
-          class="stat-work"
-        />
-      </Col>
-      <Col :span="8">
-        <Statistic
-          title="专注时长"
-          :value="Math.floor(totalWorkTime / 60)"
-          suffix="分钟"
-          prefix="⏱"
-        />
-      </Col>
-      <Col :span="8">
-        <Statistic
-          title="完成率"
-          :value="workRecords.length > 0 ? Math.round((completedWorkCount / workRecords.length) * 100) : 0"
-          suffix="%"
-          prefix="✅"
-        />
-      </Col>
-    </Row>
+    <TRow :gutter="16" class="stats-row">
+      <TCol :span="4">
+        <div class="stat-item">
+          <span class="stat-label">🍅 专注次数</span>
+          <span class="stat-value" style="color: #ff6b6b">{{ workRecords.length }}</span>
+        </div>
+      </TCol>
+      <TCol :span="4">
+        <div class="stat-item">
+          <span class="stat-label">⏱ 专注时长</span>
+          <span class="stat-value">{{ Math.floor(totalWorkTime / 60) }}<span class="stat-unit">分钟</span></span>
+        </div>
+      </TCol>
+      <TCol :span="4">
+        <div class="stat-item">
+          <span class="stat-label">✅ 完成率</span>
+          <span class="stat-value">{{ workRecords.length > 0 ? Math.round((completedWorkCount / workRecords.length) * 100) : 0 }}<span class="stat-unit">%</span></span>
+        </div>
+      </TCol>
+    </TRow>
 
     <div class="records-info">
       <span>共 {{ records.length }} 条记录</span>
-      <Popconfirm
-        title="确认清空所有记录吗？"
-        ok-text="确认"
-        cancel-text="取消"
-        @confirm="handleClear"
-      >
-        <Button type="text" danger :disabled="records.length === 0">
-          <template #icon><DeleteOutlined /></template>
+      <TPopconfirm content="确认清空所有记录吗？" @confirm="handleClear">
+        <TButton variant="text" theme="danger" :disabled="records.length === 0">
           清空记录
-        </Button>
-      </Popconfirm>
+        </TButton>
+      </TPopconfirm>
     </div>
 
-    <List
-      :data-source="records"
-      v-if="records.length > 0"
-      class="records-list"
-    >
-      <template #renderItem="{ item }">
-        <List.Item class="record-item">
-          <List.Item.Meta>
-            <template #avatar>
-              <span class="record-icon">
-                <component :is="item.type === 'work' ? ClockCircleOutlined : CoffeeOutlined" />
-              </span>
-            </template>
-            <template #title>
-              <span class="record-title">
-                <Tag :color="item.type === 'work' ? 'red' : 'green'">
+    <TList v-if="records.length > 0" class="records-list" split>
+      <TListItem v-for="item in records" :key="item.id" class="record-item">
+        <div class="record-content">
+          <div class="record-left">
+            <span class="record-icon">{{ item.type === "work" ? "🍅" : "☕" }}</span>
+            <div class="record-detail">
+              <div class="record-tags">
+                <TTag :theme="item.type === 'work' ? 'danger' : 'success'" size="small" shape="round" variant="light">
                   {{ item.type === "work" ? "专注" : "休息" }}
-                </Tag>
-                <Tag v-if="item.completed" color="success">已完成</Tag>
-                <Tag v-else color="default">未完成</Tag>
-              </span>
-            </template>
-            <template #description>
-              <div class="record-description">
+                </TTag>
+                <TTag v-if="item.completed" theme="success" size="small" shape="round" variant="light">已完成</TTag>
+                <TTag v-else theme="default" size="small" shape="round" variant="light">未完成</TTag>
+              </div>
+              <div class="record-meta">
                 <span>开始时间：{{ formatDate(item.startTime) }}</span>
                 <span>时长：{{ formatDuration(item.duration) }}</span>
               </div>
-            </template>
-          </List.Item.Meta>
-          <Popconfirm
-            title="确认删除这条记录吗？"
-            ok-text="确认"
-            cancel-text="取消"
-            @confirm="handleDelete(item.id)"
-          >
-            <Button type="text" danger size="small">
-              <template #icon><DeleteOutlined /></template>
-            </Button>
-          </Popconfirm>
-        </List.Item>
-      </template>
-    </List>
-    <Empty v-else description="暂无记录，开始你的第一个番茄吧！" class="empty-state" />
+            </div>
+          </div>
+          <TPopconfirm content="确认删除这条记录吗？" @confirm="handleDelete(item.id)">
+            <TButton variant="text" theme="danger" size="small">
+              删除
+            </TButton>
+          </TPopconfirm>
+        </div>
+      </TListItem>
+    </TList>
+    <TEmpty v-else description="暂无记录，开始你的第一个番茄吧！" class="empty-state" />
   </div>
 </template>
 
 <style>
 .records-container {
   width: 100%;
-  height: 568px;
+  height: 500px;
   display: flex;
   flex-direction: column;
-  background: var(--bg-card, #fff);
-  color: var(--text-primary, #1a1a1a);
-}
-
-.records-header {
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border-color, #eee);
-}
-
-.records-title {
-  font-size: 20px;
-  font-weight: bold;
-  margin: 0;
-  color: var(--text-primary, #1a1a1a);
 }
 
 .stats-row {
   padding: 16px 24px;
-  border-bottom: 1px solid var(--border-color, #eee);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
 }
 
-.stat-work .ant-statistic-content-value {
-  color: var(--work-color, #ff6b6b) !important;
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.stat-unit {
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.5;
+  margin-left: 2px;
 }
 
 .records-info {
@@ -189,7 +168,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 24px;
-  color: var(--text-secondary, #666);
+  opacity: 0.6;
 }
 
 .records-list {
@@ -198,27 +177,44 @@ onMounted(() => {
 }
 
 .record-item {
-  border-bottom: 1px solid var(--border-light, #f0f0f0);
   padding: 12px 24px;
+}
+
+.record-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.record-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .record-icon {
   font-size: 24px;
-  color: var(--text-muted, #888);
 }
 
-.record-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.record-description {
+.record-detail {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: var(--text-secondary, #666);
-  font-size: 14px;
+}
+
+.record-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.record-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  opacity: 0.6;
 }
 
 .empty-state {

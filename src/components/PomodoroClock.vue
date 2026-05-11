@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from "vue";
-import { Button, Progress } from "ant-design-vue";
+import { Button as TButton, Progress as TProgress } from "tdesign-vue-next";
 import { addRecord } from "@/services/pomodoroStore";
 import type { PomodoroType } from "@/types/pomodoro";
 
@@ -39,7 +39,7 @@ const modeText = computed(() =>
 );
 
 const modeColor = computed<string>(() => 
-  mode.value === "work" ? "var(--work-color)" : "var(--break-color)"
+  mode.value === "work" ? "#ff6b6b" : "#6bcb77"
 );
 
 async function startTimer() {
@@ -120,56 +120,69 @@ onUnmounted(() => {
     </div>
 
     <div class="mode-tabs">
-      <a-button 
-        type="primary"
-        :class="{ active: mode === 'work' }"
-        :style="{ backgroundColor: mode === 'work' ? modeColor : 'var(--bg-card)', color: mode === 'work' ? '#fff' : modeColor, borderColor: modeColor }"
+      <TButton
+        :theme="mode === 'work' ? 'primary' : 'default'"
+        variant="base"
+        shape="round"
+        :style="{
+          backgroundColor: mode === 'work' ? modeColor : 'transparent',
+          borderColor: modeColor,
+          color: mode === 'work' ? '#fff' : modeColor,
+        }"
         @click="switchMode('work')"
       >
         专注
-      </a-button>
-      <a-button 
-        type="primary"
-        :class="{ active: mode === 'break' }"
-        :style="{ backgroundColor: mode === 'break' ? modeColor : 'var(--bg-card)', color: mode === 'break' ? '#fff' : modeColor, borderColor: modeColor }"
+      </TButton>
+      <TButton
+        :theme="mode === 'break' ? 'primary' : 'default'"
+        variant="base"
+        shape="round"
+        :style="{
+          backgroundColor: mode === 'break' ? modeColor : 'transparent',
+          borderColor: modeColor,
+          color: mode === 'break' ? '#fff' : modeColor,
+        }"
         @click="switchMode('break')"
       >
         休息
-      </a-button>
+      </TButton>
     </div>
 
     <div class="timer-display">
-      <Progress
-        type="circle"
-        :percent="progress"
-        :stroke-color="modeColor as string"
-        :size="260"
-        :stroke-width="8"
-        :show-info="false"
-      />
-      <div class="time-circle-content">
-        <div class="time-text" :style="{ color: modeColor }">
-          {{ formattedTime }}
+      <div class="timer-circle-wrapper">
+        <TProgress
+          theme="circle"
+          :percentage="progress"
+          :stroke-width="8"
+          :size="280"
+          :label="false"
+          :color="modeColor"
+          :track-color="'rgba(128, 128, 128, 0.1)'"
+        />
+        <div class="time-circle-content">
+          <div class="time-text" :style="{ color: modeColor }">
+            {{ formattedTime }}
+          </div>
+          <div class="mode-indicator">{{ modeText }}</div>
         </div>
-        <div class="mode-indicator">{{ modeText }}</div>
       </div>
     </div>
 
     <div class="controls">
-      <Button 
-        type="primary" 
-        size="large" 
-        :style="{ backgroundColor: modeColor, borderColor: modeColor }"
+      <TButton
+        shape="round"
+        :style="{ backgroundColor: modeColor, borderColor: modeColor, color: '#fff' }"
         @click="isRunning ? pauseTimer() : startTimer()"
       >
         {{ isRunning ? "⏸ 暂停" : "▶ 开始" }}
-      </Button>
-      <Button 
-        size="large" 
+      </TButton>
+      <TButton
+        shape="round"
+        variant="outline"
         @click="resetTimer"
       >
         ↺ 重置
-      </Button>
+      </TButton>
     </div>
 
     <div class="session-info">
@@ -179,7 +192,7 @@ onUnmounted(() => {
 
     <div class="settings">
       <div class="setting-item">
-        <label>专注时长 (分钟):</label>
+        <label>专注时长 (分钟)</label>
         <input 
           type="number" 
           v-model.number="workMinutes" 
@@ -189,7 +202,7 @@ onUnmounted(() => {
         />
       </div>
       <div class="setting-item">
-        <label>休息时长 (分钟):</label>
+        <label>休息时长 (分钟)</label>
         <input 
           type="number" 
           v-model.number="breakMinutes" 
@@ -220,12 +233,11 @@ onUnmounted(() => {
   font-size: 32px;
   font-weight: bold;
   margin: 0 0 8px 0;
-  color: var(--text-primary);
 }
 
 .subtitle {
-  color: var(--text-secondary);
   margin: 0;
+  opacity: 0.6;
 }
 
 .mode-tabs {
@@ -235,41 +247,39 @@ onUnmounted(() => {
   margin-bottom: 32px;
 }
 
-.mode-tabs .ant-btn {
-  border-radius: 24px;
-  transition: all 0.3s ease;
-}
-
-.mode-tabs .ant-btn.active {
-  transform: scale(1.05);
-}
-
 .timer-display {
-  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: 32px;
+  margin-bottom: 40px;
+}
+
+.timer-circle-wrapper {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .time-circle-content {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
 }
 
 .time-text {
-  font-size: 56px;
+  font-size: 64px;
   font-weight: bold;
   font-family: 'SF Mono', 'Courier New', monospace;
 }
 
 .mode-indicator {
-  font-size: 18px;
-  color: var(--text-muted);
-  margin-top: 8px;
+  font-size: 20px;
+  opacity: 0.5;
+  margin-top: 12px;
 }
 
 .controls {
@@ -279,15 +289,10 @@ onUnmounted(() => {
   margin-top: 8px;
 }
 
-.controls .ant-btn {
-  border-radius: 24px;
-}
-
 .session-info {
   text-align: center;
   margin-top: 32px;
   font-size: 18px;
-  color: var(--text-primary);
 }
 
 .session-count {
@@ -301,7 +306,7 @@ onUnmounted(() => {
   gap: 32px;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
 }
 
 .setting-item {
@@ -313,24 +318,22 @@ onUnmounted(() => {
 
 .setting-item label {
   font-size: 14px;
-  color: var(--text-secondary);
+  opacity: 0.6;
 }
 
 .setting-item input {
   width: 70px;
   padding: 10px;
   text-align: center;
-  border: 2px solid var(--input-border);
+  border: 2px solid rgba(128, 128, 128, 0.3);
   border-radius: 10px;
   font-size: 18px;
   outline: none;
-  background: var(--input-bg);
-  color: var(--text-primary);
   transition: border-color 0.3s ease;
 }
 
 .setting-item input:focus {
-  border-color: var(--work-color);
+  border-color: #ff6b6b;
 }
 
 .setting-item input[type="number"]::-webkit-inner-spin-button,
