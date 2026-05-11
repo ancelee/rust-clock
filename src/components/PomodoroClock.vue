@@ -39,7 +39,7 @@ const modeText = computed(() =>
 );
 
 const modeColor = computed<string>(() => 
-  mode.value === "work" ? "#ff6b6b" : "#6bcb77"
+  mode.value === "work" ? "var(--work-color)" : "var(--break-color)"
 );
 
 async function startTimer() {
@@ -123,7 +123,7 @@ onUnmounted(() => {
       <a-button 
         type="primary"
         :class="{ active: mode === 'work' }"
-        :style="{ backgroundColor: mode === 'work' ? modeColor : '#fff', color: mode === 'work' ? '#fff' : modeColor, borderColor: modeColor }"
+        :style="{ backgroundColor: mode === 'work' ? modeColor : 'var(--bg-card)', color: mode === 'work' ? '#fff' : modeColor, borderColor: modeColor }"
         @click="switchMode('work')"
       >
         专注
@@ -131,7 +131,7 @@ onUnmounted(() => {
       <a-button 
         type="primary"
         :class="{ active: mode === 'break' }"
-        :style="{ backgroundColor: mode === 'break' ? modeColor : '#fff', color: mode === 'break' ? '#fff' : modeColor, borderColor: modeColor }"
+        :style="{ backgroundColor: mode === 'break' ? modeColor : 'var(--bg-card)', color: mode === 'break' ? '#fff' : modeColor, borderColor: modeColor }"
         @click="switchMode('break')"
       >
         休息
@@ -202,7 +202,7 @@ onUnmounted(() => {
   </div>
 </template>
 
-<style scoped>
+<style>
 .pomodoro-container {
   width: 100%;
   padding: 40px 20px;
@@ -220,10 +220,11 @@ onUnmounted(() => {
   font-size: 32px;
   font-weight: bold;
   margin: 0 0 8px 0;
+  color: var(--text-primary);
 }
 
 .subtitle {
-  color: #666;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -267,7 +268,7 @@ onUnmounted(() => {
 
 .mode-indicator {
   font-size: 18px;
-  color: #888;
+  color: var(--text-muted);
   margin-top: 8px;
 }
 
@@ -286,6 +287,7 @@ onUnmounted(() => {
   text-align: center;
   margin-top: 32px;
   font-size: 18px;
+  color: var(--text-primary);
 }
 
 .session-count {
@@ -299,7 +301,7 @@ onUnmounted(() => {
   gap: 32px;
   margin-top: 20px;
   padding-top: 18px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border-color);
 }
 
 .setting-item {
@@ -311,22 +313,24 @@ onUnmounted(() => {
 
 .setting-item label {
   font-size: 14px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .setting-item input {
   width: 70px;
   padding: 10px;
   text-align: center;
-  border: 2px solid #ddd;
+  border: 2px solid var(--input-border);
   border-radius: 10px;
   font-size: 18px;
   outline: none;
+  background: var(--input-bg);
+  color: var(--text-primary);
   transition: border-color 0.3s ease;
 }
 
 .setting-item input:focus {
-  border-color: #ff6b6b;
+  border-color: var(--work-color);
 }
 
 .setting-item input[type="number"]::-webkit-inner-spin-button,

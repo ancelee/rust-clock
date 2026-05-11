@@ -71,7 +71,7 @@ onMounted(() => {
           title="专注次数"
           :value="workRecords.length"
           prefix="🍅"
-          :value-style="{ color: '#ff6b6b' }"
+          class="stat-work"
         />
       </Col>
       <Col :span="8">
@@ -153,28 +153,35 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
+<style>
 .records-container {
   width: 100%;
-  height: 100%;
+  height: 568px;
   display: flex;
   flex-direction: column;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary, #1a1a1a);
 }
 
 .records-header {
   padding: 16px 24px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-color, #eee);
 }
 
 .records-title {
   font-size: 20px;
   font-weight: bold;
   margin: 0;
+  color: var(--text-primary, #1a1a1a);
 }
 
 .stats-row {
   padding: 16px 24px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-color, #eee);
+}
+
+.stat-work .ant-statistic-content-value {
+  color: var(--work-color, #ff6b6b) !important;
 }
 
 .records-info {
@@ -182,7 +189,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 12px 24px;
-  color: #666;
+  color: var(--text-secondary, #666);
 }
 
 .records-list {
@@ -191,12 +198,13 @@ onMounted(() => {
 }
 
 .record-item {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-light, #f0f0f0);
+  padding: 12px 24px;
 }
 
 .record-icon {
   font-size: 24px;
-  color: #888;
+  color: var(--text-muted, #888);
 }
 
 .record-title {
@@ -209,7 +217,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #666;
+  color: var(--text-secondary, #666);
   font-size: 14px;
 }
 
